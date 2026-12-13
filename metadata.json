@@ -1,0 +1,6 @@
+{
+  "name": "USA Residential Cloud",
+  "description": "Enterprise USA Residential IP VPS, Windows VPS, Linux VPS, and Residential RDP platform with wallet billing, verified US data center locations, and manual provisioning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Customer or Administrator account with server-enforced wallet balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "walletBalance": { "type": "number" },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "status", "walletBalance", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit administrator privilege registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Verified USA residential IP data center location.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "regionCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "ispType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "verified": { "type": "boolean" },
+        "verificationNote": { "type": "string", "maxLength": 300 },
+        "latencyTarget": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "city", "state", "regionCode", "ispType", "verified", "status", "sortOrder", "updatedAt"]
+    },
+    "VpsPackage": {
+      "title": "VpsPackage",
+      "description": "Configurable VPS or Residential RDP service package.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["Windows VPS", "Linux VPS", "Residential RDP"] },
+        "tier": { "type": "string", "enum": ["Starter", "Professional", "Premium"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "priceUsd": { "type": "number" },
+        "ram": { "type": "string", "maxLength": 40 },
+        "cpu": { "type": "string", "maxLength": 40 },
+        "storage": { "type": "string", "maxLength": 40 },
+        "bandwidth": { "type": "string", "maxLength": 40 },
+        "operatingSystem": { "type": "string", "maxLength": 80 },
+        "durationDays": { "type": "number" },
+        "durationLabel": { "type": "string", "maxLength": 30 },
+        "availableLocationIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "tier", "name", "priceUsd", "ram", "cpu", "storage", "bandwidth", "operatingSystem", "durationDays", "durationLabel", "availableLocationIds", "status", "sortOrder", "updatedAt"]
+    },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "description": "Dynamic admin-managed wallet funding method.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "maxLength": 40 },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "minDeposit": { "type": "number" },
+        "maxDeposit": { "type": "number" },
+        "isDemo": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "logoUrl", "instructions", "minDeposit", "maxDeposit", "isDemo", "status", "sortOrder", "updatedAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "Customer add-fund submission requiring admin verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "paymentMethodId": { "type": "string", "maxLength": 128 },
+        "paymentMethodName": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "reference": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "referenceKey": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "userName", "paymentMethodId", "paymentMethodName", "amount", "reference", "referenceKey", "status", "createdAt", "updatedAt"]
+    },
+    "DepositReference": {
+      "title": "DepositReference",
+      "description": "Sentinel uniqueness index preventing duplicate payment reference submissions.",
+      "type": "object",
+      "properties": {
+        "referenceKey": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "depositRequestId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceKey", "depositRequestId", "userId", "createdAt"]
+    },
+    "VpsOrder": {
+      "title": "VpsOrder",
+      "description": "VPS purchase, renewal, or upgrade order funded atomically from wallet balance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "orderType": { "type": "string", "enum": ["new", "renewal", "upgrade"] },
+        "targetVpsId": { "type": "string", "maxLength": 128 },
+        "packageId": { "type": "string", "maxLength": 128 },
+        "packageName": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 40 },
+        "tier": { "type": "string", "maxLength": 40 },
+        "operatingSystem": { "type": "string", "maxLength": 80 },
+        "durationDays": { "type": "number" },
+        "priceUsd": { "type": "number" },
+        "locationId": { "type": "string", "maxLength": 128 },
+        "locationName": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "provisioning", "delivered", "cancelled"] },
+        "customerNotes": { "type": "string", "maxLength": 500 },
+        "deliveredVpsId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "userName", "orderType", "packageId", "packageName", "category", "tier", "operatingSystem", "durationDays", "priceUsd", "locationId", "locationName", "status", "createdAt", "updatedAt"]
+    },
+    "VpsInstance": {
+      "title": "VpsInstance",
+      "description": "Manually provisioned VPS/RDP credentials accessible strictly to owner and admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "vpsName": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 40 },
+        "operatingSystem": { "type": "string", "maxLength": 80 },
+        "locationName": { "type": "string", "maxLength": 80 },
+        "ipAddress": { "type": "string", "maxLength": 64 },
+        "username": { "type": "string", "maxLength": 80 },
+        "password": { "type": "string", "maxLength": 160 },
+        "port": { "type": "string", "maxLength": 16 },
+        "ram": { "type": "string", "maxLength": 40 },
+        "cpu": { "type": "string", "maxLength": 40 },
+        "storage": { "type": "string", "maxLength": 40 },
+        "bandwidth": { "type": "string", "maxLength": 40 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "expiring_soon", "expired", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "userId", "userEmail", "vpsName", "category", "operatingSystem", "locationName", "ipAddress", "username", "password", "port", "ram", "cpu", "storage", "bandwidth", "startDate", "expiryDate", "status", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable financial ledger record for every wallet credit or debit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["deposit", "vps_purchase", "vps_renewal", "vps_upgrade", "refund"] },
+        "amount": { "type": "number" },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "balanceAfter": { "type": "number" },
+        "status": { "type": "string", "enum": ["completed", "reversed"] },
+        "reference": { "type": "string", "maxLength": 160 },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "userName", "type", "amount", "direction", "balanceAfter", "status", "reference", "relatedId", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry linked optionally to a VPS instance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["provisioning", "billing", "technical", "upgrade", "general"] },
+        "relatedVpsId": { "type": "string", "maxLength": 128 },
+        "message": { "type": "string", "minLength": 4, "maxLength": 3000 },
+        "adminReply": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "userName", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminId": { "type": "string", "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminId", "adminEmail", "action", "targetCollection", "targetId", "details", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public website settings and legal summaries managed by Admin.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 100 },
+        "heroTitle": { "type": "string", "maxLength": 200 },
+        "heroSubtitle": { "type": "string", "maxLength": 500 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "sandboxModeNotice": { "type": "string", "maxLength": 400 },
+        "termsSummary": { "type": "string", "maxLength": 4000 },
+        "privacySummary": { "type": "string", "maxLength": 4000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "heroTitle", "heroSubtitle", "supportEmail", "sandboxModeNotice", "termsSummary", "privacySummary", "updatedAt"]
+    },
+    "DashboardStatsConfig": {
+      "title": "DashboardStatsConfig",
+      "description": "Admin-controlled manual Total Users count displayed on Customer and Admin dashboards.",
+      "type": "object",
+      "properties": {
+        "manualTotalUsers": { "type": "integer" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["manualTotalUsers", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Customer and admin profiles with protected wallet balances."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role registry."
+    },
+    "/locations/{locationId}": {
+      "schema": { "$ref": "#/entities/Location" },
+      "description": "Verified USA residential IP locations."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/VpsPackage" },
+      "description": "Windows VPS, Linux VPS, and Residential RDP packages."
+    },
+    "/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethod" },
+      "description": "Admin-managed dynamic deposit methods."
+    },
+    "/depositRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DepositRequest" },
+      "description": "Customer add-fund requests pending admin review."
+    },
+    "/depositReferences/{referenceKey}": {
+      "schema": { "$ref": "#/entities/DepositReference" },
+      "description": "Unique payment reference lock documents."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/VpsOrder" },
+      "description": "VPS purchase, renewal, and upgrade orders."
+    },
+    "/vpsInstances/{vpsId}": {
+      "schema": { "$ref": "#/entities/VpsInstance" },
+      "description": "Manually provisioned VPS/RDP credentials."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable wallet transaction ledger."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrator audit trail."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Website configuration and legal documents."
+    },
+    "/dashboardStats/{configId}": {
+      "schema": { "$ref": "#/entities/DashboardStatsConfig" },
+      "description": "Dashboard statistics configuration (automatic vs manual admin overrides)."
+    }
+  }
+}
